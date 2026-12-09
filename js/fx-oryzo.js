@@ -430,9 +430,13 @@
   // кнопки, рядом с которыми полоса не нужна вовсе: раскрытая капсула сцены, низ кейса, низ первого экрана
   const KEYBTN = $$('.ly-b .btn, .ly-b a, .c-foot .btn, .c-foot a, .hero-foot a');
   const faded = el => { for (let n = el; n && n !== doc.body; n = n.parentElement) { const o = n.style.opacity; if (o !== '' && parseFloat(o) < .1) return true; if (n.style.visibility === 'hidden') return true; } return false; };
+  let lastSc = 0, lastY = -1;
   function covered(vh) {
     const now = performance.now();
-    if (now - covT < 90) return dodge;
+    if (scrollY !== lastY) { lastY = scrollY; lastSc = now; }
+    // пока палец листает — проверяем не чаще 4 раз в секунду; дорогой «тычок в точку» — только когда прокрутка встала
+    const moving = now - lastSc < 160;
+    if (now - covT < (moving ? 250 : 120)) return dodge;
     covT = now;
     const vw = innerWidth, ys = [vh - bandB - 6, vh - bandB - bandH + 6], xs = [22, vw * .32, vw * .62, vw - 70, vw - 24];
     let hit = false;
@@ -445,7 +449,7 @@
       if (r.width && r.bottom > vh - 120 && r.top < vh - bandB + 4 && r.right > 0 && r.left < vw && !faded(b)) { hit = true; break; }
     }
     // 3) любое другое нажимаемое под самой полосой (точечная проверка)
-    if (!hit) for (const yy of ys) {
+    if (!hit && !moving) for (const yy of ys) {
       for (const xx of xs) {
         const st = doc.elementsFromPoint(xx, yy);
         const e = st.find(n => n !== pill && !pill.contains(n) && n !== line && n !== note && !note.contains(n));
@@ -507,8 +511,11 @@
     const s = findStage();
     if (s !== lastStage) { lastStage = s; if (s && galST) requestAnimationFrame(() => { ST.sort(); ST.refresh(); }); }
   });
-  addEventListener('scroll', update, { passive: true });
-  G.ticker.add(() => { const l = lenis(); if (l && l.isScrolling) update(); });
+  // не чаще одного раза за кадр: событие scroll и тикер Lenis сливаются в один вызов
+  let upQ = 0;
+  const upLater = () => { if (!upQ) upQ = requestAnimationFrame(() => { upQ = 0; update(); }); };
+  addEventListener('scroll', upLater, { passive: true });
+  G.ticker.add(() => { const l = lenis(); if (l && l.isScrolling) upLater(); });
   addEventListener('resize', () => { measureBand(); measure(); update(); });
   measureBand(); measure(); update();
 

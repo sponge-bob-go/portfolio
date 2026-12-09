@@ -312,3 +312,15 @@ em{font-family:"Accent",Georgia,serif;font-style:italic;font-weight:400;letter-s
   .c-phones{border-radius:18px}
   .phone{border-radius:26px;border-width:5px}
 }
+/* ---------- телефон: производительность ---------- */
+/* блоки кейса раскрываются из капсулы один раз, CSS-переходом */
+.m-rv{clip-path:inset(9% 7% round var(--rr0,200px))}
+.m-rv.in{clip-path:inset(0% 0% round 0px);transition:clip-path 1.15s cubic-bezier(.2,.75,.15,1)}
+.m-rv.done,.m-rv.lx-on{clip-path:none}
+/* слои сцены — свои композиторные слои: «дыхание» капсул двигает готовую картинку, а не перерисовывает её */
+.fxm .layer{will-change:transform}
+.fxm .tag,.fxm .cap{will-change:transform}
+@media (hover:none),(pointer:coarse){
+  /* размытие под стеклом пересчитывается каждый кадр прокрутки — на телефоне заменяем плотной заливкой */
+  .st-tip{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(10,10,10,.78)}
+}

@@ -251,7 +251,8 @@
           const r = lay.pill(l, i, vw, vh);
           const R = { x: lerp(r.x, 0, ee), y: lerp(r.y, 0, ee), w: lerp(r.w, vw, ee), h: lerp(r.h, vh, ee) };
           const rad = lerp(r.h / 2, 0, ee) + (lay.back ? lay.back(l, i, E) : 0);
-          l.el.style.clipPath = 'inset(' + R.y.toFixed(1) + 'px ' + (vw - R.x - R.w).toFixed(1) + 'px ' + (vh - R.y - R.h).toFixed(1) + 'px ' + R.x.toFixed(1) + 'px round ' + rad.toFixed(1) + 'px)';
+          const cp = 'inset(' + R.y.toFixed(1) + 'px ' + (vw - R.x - R.w).toFixed(1) + 'px ' + (vh - R.y - R.h).toFixed(1) + 'px ' + R.x.toFixed(1) + 'px round ' + rad.toFixed(1) + 'px)';
+          if (cp !== l.cp) { l.cp = cp; l.el.style.clipPath = cp; } // маску перерисовываем, только если она изменилась
           lay.image(l, i, r, R, ee, vw, vh);
           const prev = i ? Math.max.apply(null, E.slice(0, i)) : 0;
           const op = Math.max(clamp(1 - prev * 3, 0, 1), clamp(ee * 6, 0, 1)) * lay.alpha(i);
@@ -262,8 +263,11 @@
           l.ui.style.transform = 'translateY(' + ((1 - u) * lay.uiY).toFixed(1) + 'px)';
           l.shade.style.opacity = clamp(ee * 1.3, 0, 1).toFixed(3);
           const open = ee > .95;
-          l.el.classList.toggle('open', open);
-          if (open) l.el.removeAttribute('data-cursor'); else l.el.setAttribute('data-cursor', 'Открыть');
+          if (open !== l.isOpen) { // только при смене — без лишней перестройки стилей каждый кадр
+            l.isOpen = open;
+            l.el.classList.toggle('open', open);
+            if (open) l.el.removeAttribute('data-cursor'); else l.el.setAttribute('data-cursor', 'Открыть');
+          }
           if (l.cap) {
             l.cap.style.opacity = (clamp(1 - anyE * 4, 0, 1) * op).toFixed(3);
             l.cap.style.transform = lay.cap(l, i, r);
@@ -302,7 +306,7 @@
           l.el.removeEventListener('click', onClick);
           ['clipPath', 'opacity', 'visibility', 'transform', 'transformOrigin'].forEach(p => { l.el.style[p] = ''; });
           l.img.style.transform = ''; l.ui.style.opacity = ''; l.ui.style.transform = ''; l.shade.style.opacity = '';
-          l.el.classList.remove('open'); l.el.removeAttribute('data-cursor');
+          l.el.classList.remove('open'); l.el.removeAttribute('data-cursor'); l.isOpen = undefined; l.cp = '';
           if (l.cap) { l.cap.style.opacity = ''; l.cap.style.transform = ''; }
         });
         portrait.style.transform = ''; dim.style.opacity = '';
@@ -540,18 +544,16 @@
         [ph, $('.c-shot', sec), $('.c-wide', sec)].forEach(box => {
           if (!box) return;
           boxes.push(box);
-          const o = { p: 0 };
-          const set = () => {
-            // если картинку взял WebGL-слой (fx-lusion), DOM-маску не трогаем — он рисует сам
-            if (box.classList.contains('lx-on')) { box.style.clipPath = ''; return; }
-            const e = 1 - Math.pow(1 - o.p, 3), k = 1 - e;
-            box.style.clipPath = e > .999 ? '' : 'inset(' + (9 * k).toFixed(2) + '% ' + (7 * k).toFixed(2) + '% round ' + (Math.min(box.clientWidth, box.clientHeight) * .5 * k).toFixed(1) + 'px)';
-          };
-          gsap.to(o, { p: 1, ease: 'none', onUpdate: set, onStart: set, scrollTrigger: { trigger: box, start: 'top 98%', end: 'top 38%', scrub: .6 } });
-          set();
+          // раскрытие из капсулы — один раз, CSS-переходом (без покадровой перерисовки маски во время прокрутки)
+          box.style.setProperty('--rr0', (Math.min(box.clientWidth, box.clientHeight) * .5).toFixed(0) + 'px');
+          box.classList.add('m-rv');
+          ScrollTrigger.create({ trigger: box, start: 'top 90%', once: true, onEnter: () => {
+            box.classList.add('in');
+            setTimeout(() => box.classList.add('done'), 1300);
+          } });
         });
       });
-      return () => boxes.forEach(b => { b.style.clipPath = ''; });
+      return () => boxes.forEach(b => { b.classList.remove('m-rv', 'in', 'done'); b.style.removeProperty('--rr0'); });
     });
 
     /* ---------- стена экранов ---------- */

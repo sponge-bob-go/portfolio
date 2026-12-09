@@ -164,8 +164,9 @@ void main(){
   function resize() {
     const cw = fig.clientWidth, ch = fig.clientHeight;
     if (!cw || !ch) return;
-    let dpr = Math.min(devicePixelRatio || 1, 2);
-    if (cw * ch * dpr * dpr > 2.4e6) dpr = Math.sqrt(2.4e6 / (cw * ch));
+    let dpr = Math.min(devicePixelRatio || 1, FINE ? 2 : 1.6);
+    const cap = FINE ? 2.4e6 : 7e5; // телефон: меньше пикселей — тот же вид, вдвое легче для видеочипа
+    if (cw * ch * dpr * dpr > cap) dpr = Math.sqrt(cap / (cw * ch));
     W = Math.max(2, Math.round(cw * dpr)); H = Math.max(2, Math.round(ch * dpr));
     cv.width = W; cv.height = H;
     if (cw === FW && ch === FH && fbs.length) return; // маску не пересоздаём — след не теряется
@@ -229,6 +230,8 @@ void main(){
     if (!vis || document.hidden || !W) return;
     // раскрытая работа целиком закрывает портрет — не рисуем зря
     if (covered()) { prev = 0; raf = requestAnimationFrame(frame); return; }
+    // телефон, портрет никто не трогает: «автопилот» хватает и 30 кадров/с — половина работы видеочипа
+    if (!FINE && prev && now - ptr.t > 1000 && !(intro > 0) && Math.abs(sv) < 1 && now - prev < 30) { raf = requestAnimationFrame(frame); return; }
     const k = prev ? clamp((now - prev) / 16.667, .25, 3) : 1; prev = now;
     const t = (now - t0) / 1000;
     const R = fig.getBoundingClientRect();

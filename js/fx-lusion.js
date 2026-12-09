@@ -618,7 +618,9 @@ void main(){
   }
 
   function start() {
-    try { initGL(); } catch (e) { /* без WebGL — страница как есть */ }
+    // палец/касание: WebGL-слой поверх нативной прокрутки отстаёт на кадр и догружает текстуры на ходу —
+    // на телефоне это и есть «подлагивания». Там оставляем обычные картинки с CSS-проявлением (site.js)
+    if (FINE || /[?&]gl=1/.test(location.search)) { try { initGL(); } catch (e) { /* без WebGL — страница как есть */ } }
     initScramble();
     const fr = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
     Promise.race([fr, new Promise(r => setTimeout(r, 1500))]).then(() => setTimeout(initText, 60));

@@ -30,3 +30,4 @@
   .lx-on > img{opacity:1!important}
   .phone.lx-on{border-color:#0a0a0a!important;opacity:1}
 }
+@media (hover:none),(pointer:coarse){.lx-split .lxw{will-change:auto}}

@@ -5,6 +5,9 @@
 /* когда картинка уже в WebGL — DOM-версия прозрачна (остаётся для доступности и как запасной вариант) */
 .lx-on{background:transparent!important}
 .lx-on > img{opacity:0!important}
+/* макет телефона на сенсорных экранах: рамку и экран рисует WebGL (гнутся вместе), DOM оставляет только тень —
+   она проявляется вместе с телефоном (--lx-rev задаёт fx-lusion.js) */
+.phone.lx-on{border-color:transparent!important;opacity:var(--lx-rev,1)}
 
 /* 3D-подъём слов */
 .lx-split{perspective:none}
@@ -25,4 +28,5 @@
 @media (prefers-reduced-motion:reduce){
   .lx-gl{display:none}
   .lx-on > img{opacity:1!important}
+  .phone.lx-on{border-color:#0a0a0a!important;opacity:1}
 }

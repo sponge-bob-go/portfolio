@@ -5,6 +5,9 @@
   2) сноска-счётчик глав внизу справа («02 / 08 · Работы — Versana»);
   3) ползунок у правого края вместо полосы прокрутки; на работе раскрывается в «● Вживую: …»;
   4) стена экранов превращается в галерею с видоискателем (лента миниатюр проходит через рамку).
+  Телефон (< 900 px): сноска — стеклянная плашка внизу слева, справа «пилюля» ↓ / «● Вживую»
+  (уезжают, если под ними кнопки или раскрыта капсула сцены); галерея — видоискатель в форме
+  экрана телефона с мобильными версиями работ; чертёж на мелком слове — без внутренних ручек.
   Подключение: <script src="js/fx-oryzo.js"></script> после js/site.js.
   Ничего не меняет в чужих элементах, кроме классов oz-* и transform у .wall-t.
 */
@@ -123,8 +126,11 @@
     const { font, fs, text, base, chars, ox, oy, off, yAsc, yDesc, yX, inkL, inkR } = geo;
     const x0 = -ox, x1 = innerWidth - ox;
 
+    // масштаб узлов чертежа: на десктопе слово ~300 px (1), на телефоне ~85 px — узлы мельче, без внутренних ручек
+    const hs = clamp(fs / 170, .6, 1), small = fs < 150;
     const svg = doc.createElementNS(NS, 'svg');
     svg.setAttribute('width', off.width); svg.setAttribute('height', off.height);
+    if (small) svg.classList.add('oz-sm');
     wrap.appendChild(svg);
     const lines = [], marks = [], fills = [];
     // горизонтальные направляющие: асцендер, высота «о», базовая, десцендер
@@ -155,15 +161,18 @@
         const h = el('g', {}, g2);
         if (horiz) el('line', { class: 'h', x1: x - len, x2: x + len, y1: y, y2: y }, h);
         else el('line', { class: 'h', x1: x, x2: x, y1: y - len, y2: y + len }, h);
-        const sz = big ? 5 : 3.6;
+        const sz = (big ? 5 : 3.6) * hs;
         el('rect', { class: 'hd', x: x - sz / 2, y: y - sz / 2, width: sz, height: sz }, h);
-        [-1, 1].forEach(k => el('circle', { class: 'hd', cx: horiz ? x + k * len : x, cy: horiz ? y : y + k * len, r: big ? 2.6 : 2 }, h));
+        [-1, 1].forEach(k => el('circle', { class: 'hd', cx: horiz ? x + k * len : x, cy: horiz ? y : y + k * len, r: (big ? 2.6 : 2) * hs }, h));
       };
       const k = .5523; // длина ручки Безье для окружности
       handle(cx, cy - g.ry, true, g.rx * k, true); handle(cx, cy + g.ry, true, g.rx * k, true);
       handle(cx - g.rx, cy, false, g.ry * k, true); handle(cx + g.rx, cy, false, g.ry * k, true);
-      handle(cx, cy - g.iry, true, g.irx * k, false); handle(cx, cy + g.iry, true, g.irx * k, false);
-      handle(cx - g.irx, cy, false, g.iry * k, false); handle(cx + g.irx, cy, false, g.iry * k, false);
+      // на мелком слове (телефон) ручки внутреннего контура слипаются с внешними — рисуем только внешние
+      if (!small) {
+        handle(cx, cy - g.iry, true, g.irx * k, false); handle(cx, cy + g.iry, true, g.irx * k, false);
+        handle(cx - g.irx, cy, false, g.iry * k, false); handle(cx + g.irx, cy, false, g.iry * k, false);
+      }
       marks.push(g2);
     });
     return { lines, marks, fills };
@@ -275,6 +284,18 @@
   line.setAttribute('aria-hidden', 'true');
   doc.body.appendChild(line);
 
+  // телефон: язычок-ползунок превращается в «пилюлю» под большим пальцем: ↓ (к следующей главе) или «● Вживую»
+  const pill = doc.createElement('button');
+  pill.type = 'button';
+  pill.className = 'oz-pill';
+  pill.tabIndex = -1;
+  pill.innerHTML = '<span class="oz-pi" aria-hidden="true"></span><span class="oz-pl"><span>Вживую</span></span>';
+  pill.setAttribute('aria-label', 'К следующему разделу');
+  doc.body.appendChild(pill);
+  const pl = $('.oz-pl', pill);
+  const mob = () => innerWidth < 900;
+  let galLive = null, galST = null, dodge = false, dodgeT = 0;
+
   let thumb = null, tl = null;
   if (FINE) {
     thumb = doc.createElement('button');
@@ -289,17 +310,24 @@
     setTimeout(() => dispatchEvent(new Event('resize')), 60);
   }
 
-  let tops = [], stageST = null, curKey = '', hover = false;
+  let tops = [], stops = [], stageST = null, curKey = '', hover = false;
+  // закреплённая сцена #works: на десктопе — из site.js, на телефоне — своя (ищем заново после каждого refresh)
   const findStage = () => {
     if (stageST && ST.getAll().includes(stageST)) return stageST;
-    const w = $('#works');
-    stageST = ST.getAll().find(s => s.pin === w || (s.vars && s.vars.pin && s.trigger === w)) || null;
+    const w = $('#works'), sp = $('#st-pin');
+    stageST = ST.getAll().find(s => s.pin === w || (sp && s.pin === sp) || (s.vars && s.vars.pin && s.trigger === w)) || null;
     return stageST;
   };
+  const SUBK = ['versana', 'winter', 'morpho'];
   const docTop = e => e.getBoundingClientRect().top + scrollY;
   function measure() {
     const s = findStage();
-    tops = CH.map(c => (c.stage && s) ? s.start : docTop(c.el));
+    tops = CH.map(c => (c.stage && s) ? s.start : (c.sel === '.wall' && galST && ST.getAll().includes(galST)) ? galST.start : docTop(c.el));
+    // остановки для «↓» на телефоне: главы + раскрытие каждой капсулы в сцене
+    stops = tops.slice();
+    const a = s && s.animation;
+    if (a && a.labels) SUBK.forEach(k => { if (a.labels[k] !== undefined) stops.push(s.start + (s.end - s.start) * a.labels[k] / (a.duration() || 1)); });
+    stops.sort((x, y) => x - y);
   }
 
   // «Листайте дальше» внизу закреплённой сцены — пока капсулы не начали раскрываться (Oryzo: SCROLL TO CONTINUE)
@@ -328,9 +356,13 @@
     }
     const a = s.animation, d = a.duration() || 1, lb = a.labels, t = s.progress * d;
     stageHint(s.isActive && t < 1.05);
-    if (lb.morpho !== undefined && t > lb.morpho - .9) return SUB[3];
-    if (lb.winter !== undefined && t > lb.winter - .9) return SUB[2];
-    if (lb.versana !== undefined && t > lb.versana - .9) return SUB[1];
+    // порог главы — за 36 % промежутка между метками до метки (на десктопе это ровно .9 ед., как было);
+    // так же работает и сцена телефона с другими длительностями
+    const ks = SUBK.filter(k => lb[k] !== undefined);
+    for (let i = ks.length - 1; i >= 0; i--) {
+      const at = lb[ks[i]], gap = i ? at - lb[ks[i - 1]] : (ks[1] ? lb[ks[1]] - at : at);
+      if (t > at - .36 * gap) return SUB[SUBK.indexOf(ks[i]) + 1];
+    }
     return SUB[0];
   }
 
@@ -353,13 +385,14 @@
     for (let k = 0; k < tops.length; k++) if (y >= tops[k] - vh * .5) i = k;
     const c = CH[i];
     let label = c.t, live = c.live || null;
-    if (c.stage) { const s = stageSub(); label = 'Работы — ' + s[0]; live = s[1]; }
+    if (c.stage) { const s = stageSub(); label = mob() ? (s[1] ? s[0] : c.t) : 'Работы — ' + s[0]; live = s[1]; }
     else if (stHint) stHint.classList.remove('on');
     swap(pad2(i + 1) + ' / ' + pad2(CH.length), label);
     // сноска: не в первом экране (там своя подпись) и не в подвале (там «Наверх»)
     const footTop = tops[CH.length - 1];
     const show = y > vh * .45 && !(CH[CH.length - 1].sel === '#contact' && y > footTop - vh * .35);
-    note.classList.toggle('on', show);
+    // на телефоне класс ставится ниже один раз (после проверки кнопок) — иначе промежуточный .on перезапускает переход
+    if (!mob()) note.classList.toggle('on', show);
     line.style.transform = 'scaleX(' + p.toFixed(4) + ')';
     if (thumb) {
       const th = thumb.offsetHeight;
@@ -369,7 +402,71 @@
       else { thumb.removeAttribute('data-live'); tl.textContent = y < vh * .5 ? 'Три работы' : 'Дальше'; thumb.setAttribute('aria-label', 'К следующему разделу'); }
       thumb.classList.toggle('open', !drag && (hover || y < vh * .35 || !!live));
     }
+    if (mob()) {
+      // телефон: в галерее «Вживую» ведёт на кадр в видоискателе
+      if (c.sel === '.wall' && galLive) live = galLive;
+      const S = window.PORTFOLIO && window.PORTFOLIO.sites || {};
+      const isLive = !!(live && S[live]);
+      pill.classList.toggle('is-live', isLive);
+      if (isLive) { pill.setAttribute('data-live', live); pill.setAttribute('aria-label', 'Открыть ' + S[live].title + ' вживую'); }
+      else { pill.removeAttribute('data-live'); pill.setAttribute('aria-label', 'К следующему разделу'); }
+      const on = show && !covered(vh);
+      note.classList.toggle('on', on);
+      pill.classList.toggle('on', on);
+      pill.inert = !on;
+    } else if (pill.classList.contains('on')) { pill.classList.remove('on'); pill.inert = true; }
   }
+
+  // сноска и пилюля не закрывают кнопки: если под ними есть что нажать — уезжают вниз (как панель Safari)
+  const TAP = 'a[href],button,[role="button"],input,select,textarea,summary,label';
+  let bandB = 14, bandH = 40, covT = 0;
+  function measureBand() {
+    const cs = getComputedStyle(pill);
+    bandB = parseFloat(cs.bottom) || 14;
+    bandH = Math.max(pill.offsetHeight || 0, (note.offsetHeight || 0)) || 40;
+    const ps = $('span', pl);
+    if (ps && ps.offsetWidth) pill.style.setProperty('--plw', Math.ceil(ps.offsetWidth + 1) + 'px');
+  }
+  // кнопки, рядом с которыми полоса не нужна вовсе: раскрытая капсула сцены, низ кейса, низ первого экрана
+  const KEYBTN = $$('.ly-b .btn, .ly-b a, .c-foot .btn, .c-foot a, .hero-foot a');
+  const faded = el => { for (let n = el; n && n !== doc.body; n = n.parentElement) { const o = n.style.opacity; if (o !== '' && parseFloat(o) < .1) return true; if (n.style.visibility === 'hidden') return true; } return false; };
+  function covered(vh) {
+    const now = performance.now();
+    if (now - covT < 90) return dodge;
+    covT = now;
+    const vw = innerWidth, ys = [vh - bandB - 6, vh - bandB - bandH + 6], xs = [22, vw * .32, vw * .62, vw - 70, vw - 24];
+    let hit = false;
+    // 1) капсула сцены раскрыта на весь экран — у неё свои «Смотреть вживую / Подробнее» внизу
+    const s = findStage();
+    if (s && s.isActive && $('#works .layer.open')) hit = true;
+    // 2) ключевые кнопки в нижних 120 px (по геометрии — не зависит от pointer-events и анимаций)
+    if (!hit) for (const b of KEYBTN) {
+      const r = b.getBoundingClientRect();
+      if (r.width && r.bottom > vh - 120 && r.top < vh - bandB + 4 && r.right > 0 && r.left < vw && !faded(b)) { hit = true; break; }
+    }
+    // 3) любое другое нажимаемое под самой полосой (точечная проверка)
+    if (!hit) for (const yy of ys) {
+      for (const xx of xs) {
+        const st = doc.elementsFromPoint(xx, yy);
+        const e = st.find(n => n !== pill && !pill.contains(n) && n !== line && n !== note && !note.contains(n));
+        const t = e && e !== root && e !== doc.body && e.closest(TAP);
+        if (t) { const r = t.getBoundingClientRect(); if (r.height < vh * .35 && r.bottom > yy - 2) { hit = true; break; } }
+      }
+      if (hit) break;
+    }
+    // уезжаем сразу, возвращаемся с небольшой задержкой — без дрожания на границе
+    if (hit) { dodge = true; dodgeT = now; }
+    else if (dodge && now - dodgeT > 220) dodge = false;
+    return dodge;
+  }
+  pill.addEventListener('click', e => {
+    if (pill.hasAttribute('data-live')) return; // откроет site.js
+    e.stopPropagation();
+    const y = scrollY, next = stops.find(t => t > y + 12);
+    scrollToY(next !== undefined ? Math.ceil(next) + 2 : 0, 1.4);
+  });
+  // скраб доигрывает уже после остановки прокрутки (кнопки капсулы ещё выезжают) — перепроверяем и без событий
+  setInterval(() => { if (mob() && !doc.hidden) update(); }, 200);
 
   // ползунок: перетаскивание прокручивает страницу; клик — вживую или к следующей главе
   let drag = false, moved = false, y0 = 0, s0 = 0;
@@ -402,11 +499,18 @@
     });
   }
 
-  ST.addEventListener('refresh', () => { measure(); update(); });
+  // после каждого refresh ищем сцену заново: на телефоне её закрепление может появиться/смениться (matchMedia)
+  let lastStage = null;
+  ST.addEventListener('refresh', () => {
+    stageST = null; measureBand(); measure(); update();
+    // закрепление сцены появилось/сменилось уже после галереи — переупорядочить, чтобы стена встала ниже сцены
+    const s = findStage();
+    if (s !== lastStage) { lastStage = s; if (s && galST) requestAnimationFrame(() => { ST.sort(); ST.refresh(); }); }
+  });
   addEventListener('scroll', update, { passive: true });
   G.ticker.add(() => { const l = lenis(); if (l && l.isScrolling) update(); });
-  addEventListener('resize', () => { measure(); update(); });
-  measure(); update();
+  addEventListener('resize', () => { measureBand(); measure(); update(); });
+  measureBand(); measure(); update();
 
   /* =====================================================================
      4. Стена экранов → галерея с видоискателем (Oryzo: «it's wearable»)
@@ -414,7 +518,9 @@
   const wall = $('.wall');
   // создаём закрепление стены только после закрепления сцены выше (порядок важен для ScrollTrigger)
   let waitN = 0;
-  (function wait() { if (!wall) return; if (findStage() || ++waitN > 50) initGallery(); else setTimeout(wait, 100); })();
+  // сцены site.js уже построены (параллакс колонок стены создаётся после сцены) — дальше ждать закрепления незачем
+  const built = () => ST.getAll().some(s => { const a = s.animation, t = a && a.targets ? a.targets() : []; return t.some(n => n && n.classList && n.classList.contains('wc')); });
+  (function wait() { if (!wall) return; if (findStage() || built() || ++waitN > 50) { lastStage = findStage(); initGallery(); } else setTimeout(wait, 100); })();
   function initGallery() {
     const NAMES = { v: 'Versana', w: 'Зимний маршрут', m: 'Morpho' };
     const KEYS = { v: 'versana', w: 'winter', m: 'morpho' };
@@ -514,6 +620,7 @@
         scrollTrigger: { trigger: wall, start: 'top top', end: () => '+=' + innerHeight * (1.5 + N * .32), pin: true, scrub: .8, invalidateOnRefresh: true }
       });
       tlG.to(S, { intro: 1, duration: 1.1 }).to(S, { p: N - 1, duration: N * .32 }).to({}, { duration: .4 });
+      galST = tlG.scrollTrigger;
       const onKey = e => { if ((e.key === 'Enter' || e.key === ' ') && frame.dataset.live) { e.preventDefault(); frame.click(); } };
       frame.addEventListener('keydown', onKey);
       const onRs = () => { layout(); render(); };
@@ -531,6 +638,139 @@
         wall.style.removeProperty('--oz-vig');
         if (grid) { grid.style.opacity = ''; grid.style.scale = ''; }
         title.style.opacity = '';
+      };
+    });
+
+    /* ---------- телефон (портрет): видоискатель в форме экрана телефона ----------
+       Кадры — мобильные версии работ (картинки из .phone в кейсах): ваш экран становится их экраном,
+       сжимается в пунктирную рамку, лента миниатюр едет сквозь неё справа налево, кадр меняется шторкой.
+       Размеры меряются один раз (высота стены = 100svh) и пересчитываются только при смене ширины. */
+    mm.add('(max-width: 899px) and (orientation: portrait)', () => {
+      const PH = [];
+      $$('.case').forEach(sec => {
+        const k = { versana: 'v', winter: 'w', morpho: 'm' }[sec.id];
+        if (k) $$('.phone img', sec).forEach(i => { const src = i.getAttribute('src'); if (src) PH.push({ src, k }); });
+      });
+      const phone = PH.length >= 3;
+      const its = phone ? PH : items;
+      if (its.length < 3) return;
+      const N = its.length, RATIO = phone ? 390 / 844 : 1.6;
+      const gal = doc.createElement('div');
+      gal.className = 'oz-gal oz-gal-m' + (phone ? ' oz-gal-ph' : '');
+      gal.innerHTML =
+        '<div class="oz-strip" aria-hidden="true">' + its.map(it => '<figure class="oz-th"><img src="' + it.src + '" alt="" decoding="async"></figure>').join('') + '</div>' +
+        '<div class="oz-frame" role="button" tabindex="0"><div class="oz-fv"><img class="oz-a" alt=""><img class="oz-b" alt=""></div><span class="oz-fb" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>' +
+        '<p class="oz-cap" aria-hidden="true"><span class="oz-n"></span><span class="oz-ct"></span></p>' +
+        '<p class="oz-gh" aria-hidden="true"><span></span><b></b></p>';
+      wall.classList.add('oz-gal-on', 'oz-gal-mob');
+      wall.appendChild(gal);
+      const ths = $$('.oz-th', gal), frame = $('.oz-frame', gal), fb = $('.oz-fb', gal), fv = $('.oz-fv', gal);
+      const imA = $('.oz-a', gal), imB = $('.oz-b', gal), cap = $('.oz-cap', gal), capN = $('.oz-n', cap), capT = $('.oz-ct', cap);
+      const title = $('.wall-t', wall) || doc.createElement('p'), grid = $('.wall-in', wall);
+      const gh = $('.oz-gh', gal);
+      const tl0 = (title && title.innerText || '').split(/\n+/).map(t => t.trim()).filter(Boolean);
+      $('span', gh).textContent = tl0[0] || 'Не макеты.';
+      // «Живые сайты.» — акцентное слово тем же курсивом, что в большом заголовке
+      const ghB = $('b', gh), ghT = tl0.slice(1).join(' ') || 'Живые сайты.', emEl = $('em', title), emT = emEl ? emEl.textContent.trim() : '';
+      const at = emT ? ghT.indexOf(emT) : -1;
+      if (at >= 0) { const em = doc.createElement('em'); em.textContent = emT; ghB.append(ghT.slice(0, at), em, ghT.slice(at + emT.length)); }
+      else ghB.textContent = ghT;
+      const S = { p: 0, intro: 0 };
+      let L = {}, lw = -1, tlG = null;
+
+      function layout() {
+        const vw = wall.clientWidth || innerWidth, vh = wall.clientHeight || innerHeight;
+        if (vw === lw && L.vh) return; // только смена ширины: панель браузера не дёргает раскладку
+        lw = vw;
+        const top = 142, bot = 112;
+        let fh = Math.min(vh - top - bot, vw * (phone ? .6 : .86) / RATIO);
+        let fw = fh * RATIO;
+        const tw = Math.round(fw * (phone ? .5 : .36)), th = Math.round(tw / RATIO), gap = phone ? 14 : 10;
+        const fy = Math.round(top + (vh - top - bot - fh) / 2);
+        L = { vw, vh, fw, fh, tw, th, gap, fx: (vw - fw) / 2, fy };
+        gal.style.setProperty('--fw', fw + 'px'); gal.style.setProperty('--fh', fh + 'px');
+        gal.style.setProperty('--tw', tw + 'px'); gal.style.setProperty('--th', th + 'px');
+      }
+
+      function setImg(img, i) { if (img._i !== i) { img._i = i; img.src = its[i].src; } }
+      const eIO = G.parseEase('expo.inOut');
+
+      function render() {
+        const { vw, vh, fw, fh, tw, th, gap, fx, fy } = L;
+        const it = S.intro, p = S.p;
+        // вступление: экран телефона (весь экран) сжимается в рамку-видоискатель
+        const e = eIO(it);
+        const x = fx * e, y = fy * e, w = vw + (fw - vw) * e, h = vh + (fh - vh) * e;
+        frame.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
+        frame.style.width = w.toFixed(1) + 'px'; frame.style.height = h.toFixed(1) + 'px';
+        frame.style.opacity = clamp(it * 4, 0, 1).toFixed(3);
+        frame.style.pointerEvents = it > .8 ? '' : 'none';
+        fv.style.borderRadius = (e * (phone ? 16 : 6)).toFixed(1) + 'px';
+        fb.style.opacity = clamp((it - .3) * 3, 0, 1).toFixed(3);
+        if (grid) { grid.style.opacity = (1 - clamp(it * 1.6, 0, 1)).toFixed(3); grid.style.scale = (1 - .18 * e).toFixed(4); }
+        wall.style.setProperty('--oz-vig', (1 - e).toFixed(3));
+        title.style.opacity = (1 - clamp(it * 3, 0, 1)).toFixed(3);
+        // маленький заголовок встаёт над рамкой
+        const hq = clamp((it - .55) / .45, 0, 1);
+        gh.style.opacity = hq.toFixed(3);
+        gh.style.transform = 'translate3d(0,' + (fy - 70 + (1 - hq) * 18).toFixed(1) + 'px,0)';
+        // шторка: новый кадр входит справа — оттуда, откуда едет лента
+        const a = Math.min(N - 1, Math.floor(p)), f = p - a, b = Math.min(N - 1, a + 1);
+        setImg(imA, a); setImg(imB, b);
+        imA.style.clipPath = 'inset(0 ' + (f * 100).toFixed(2) + '% 0 0)';
+        imB.style.clipPath = 'inset(0 0 0 ' + ((1 - f) * 100).toFixed(2) + '%)';
+        imB.style.visibility = b === a ? 'hidden' : 'visible';
+        imA.style.transform = 'scale(' + (1 + .06 * f).toFixed(4) + ')';
+        imB.style.transform = 'scale(' + (1.06 - .06 * f).toFixed(4) + ')';
+        const cy = fy + fh / 2 - th / 2, R = fx + fw, step = tw + gap;
+        ths.forEach((t, i) => {
+          const d = i - p;
+          const tx2 = d > 0 ? R + gap + (d - 1) * step : fx - gap - tw + (d + 1) * step;
+          const off = (1 - e) * (d > 0 ? vw * .6 : -vw * .6);
+          t.style.transform = 'translate3d(' + (tx2 + off).toFixed(1) + 'px,' + cy.toFixed(1) + 'px,0)';
+          const vis = tx2 + tw > -20 && tx2 < vw + 20;
+          t.style.opacity = vis ? (clamp((it - .35) * 3, 0, 1) * (Math.abs(d) < 1 ? .35 + .65 * Math.abs(d) : 1)).toFixed(3) : '0';
+        });
+        const ci = Math.round(p), c = its[ci];
+        capN.textContent = pad2(ci + 1) + ' / ' + pad2(N);
+        capT.textContent = NAMES[c.k] || '';
+        cap.style.transform = 'translate3d(-50%,' + (fy + fh + 20).toFixed(1) + 'px,0)';
+        cap.style.opacity = clamp((it - .6) * 3, 0, 1).toFixed(3);
+        const key = KEYS[c.k] || null;
+        if (key) { frame.setAttribute('data-live', key); frame.setAttribute('aria-label', 'Открыть ' + (NAMES[c.k] || '') + ' вживую'); }
+        else frame.removeAttribute('data-live');
+        // пилюля внизу («● Вживую») ведёт на тот же кадр, что в рамке — после вступления
+        const gl = it > .8 && tlG && tlG.scrollTrigger && tlG.scrollTrigger.isActive ? key : null;
+        if (gl !== galLive) { galLive = gl; update(); }
+      }
+
+      layout();
+      tlG = G.timeline({
+        defaults: { ease: 'none' },
+        onUpdate: render,
+        scrollTrigger: { trigger: wall, start: 'top top', end: () => '+=' + Math.round((L.vh || innerHeight) * (1.1 + N * .34)), pin: true, scrub: .6, invalidateOnRefresh: true,
+          onToggle: () => render() }
+      });
+      tlG.to(S, { intro: 1, duration: 1 }).to(S, { p: N - 1, duration: N * .3 }).to({}, { duration: .3 });
+      galST = tlG.scrollTrigger;
+      const onKey = e => { if ((e.key === 'Enter' || e.key === ' ') && frame.dataset.live) { e.preventDefault(); frame.click(); } };
+      frame.addEventListener('keydown', onKey);
+      const onRs = () => { const w0 = lw; layout(); if (lw !== w0) render(); };
+      addEventListener('resize', onRs);
+      ST.addEventListener('refreshInit', layout);
+      render();
+      ST.refresh(); ST.sort(); ST.refresh();
+
+      return () => {
+        removeEventListener('resize', onRs);
+        ST.removeEventListener('refreshInit', layout);
+        frame.removeEventListener('keydown', onKey);
+        gal.remove();
+        wall.classList.remove('oz-gal-on', 'oz-gal-mob');
+        wall.style.removeProperty('--oz-vig');
+        if (grid) { grid.style.opacity = ''; grid.style.scale = ''; }
+        title.style.opacity = '';
+        galLive = null; galST = null;
       };
     });
   }

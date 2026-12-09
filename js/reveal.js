@@ -221,12 +221,13 @@ void main(){
   const scrollY0 = () => (window.__lenis && typeof window.__lenis.scroll === 'number') ? window.__lenis.scroll : scrollY;
   const gs = window.gsap;
   const root = document.documentElement, layers = document.getElementsByClassName('layer');
-  const covered = () => { if (!root.classList.contains('fx')) return false; for (let i = 0; i < layers.length; i++) if (layers[i].classList.contains('open')) return true; return false; };
+  // закреплённая сцена (десктоп .fx, телефон .fxm): раскрытая работа целиком закрывает портрет
+  const covered = () => { if (!root.classList.contains('fx') && !root.classList.contains('fxm')) return false; for (let i = 0; i < layers.length; i++) if (layers[i].classList.contains('open')) return true; return false; };
 
   function frame(now) {
     raf = 0;
     if (!vis || document.hidden || !W) return;
-    // на десктопе раскрытая работа целиком закрывает портрет — не рисуем зря
+    // раскрытая работа целиком закрывает портрет — не рисуем зря
     if (covered()) { prev = 0; raf = requestAnimationFrame(frame); return; }
     const k = prev ? clamp((now - prev) / 16.667, .25, 3) : 1; prev = now;
     const t = (now - t0) / 1000;
@@ -314,7 +315,7 @@ void main(){
     gl.uniform2f(out.u.tilt, -tiltX, -tiltY);
     gl.uniform2f(out.u.px, 1.5 / MW, 1.5 / MH);
     gl.uniform2f(out.u.lt, (-.016 - tiltX * .03) / asp, .02 - tiltY * .03);
-    // site.js на телефоне масштабирует img при прокрутке — повторяем это в шейдере
+    // site.js на телефоне масштабирует img при прокрутке (вход сцены; лёжа — карточка) — повторяем это в шейдере
     let z = 1;
     if (gs && gs.getProperty) { z = parseFloat(gs.getProperty(img, 'scaleX')) || 1; }
     gl.uniform1f(out.u.zoom, z);

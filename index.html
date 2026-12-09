@@ -12,7 +12,7 @@
 <link rel="preload" href="fonts/inter-tight-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="img/portrait-stage.webp" as="image">
 <link rel="stylesheet" href="css/lenis.css">
-<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/site.css?v=57afb6f92f">
 <link rel="stylesheet" href="css/fx-lusion.css">
 <link rel="stylesheet" href="css/fx-oryzo.css">
 <script>document.documentElement.classList.add('js');try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('rm')}catch(e){}</script>
@@ -89,7 +89,10 @@
     <p class="cap" data-for="winter"><b>Зимний маршрут</b><span>карта без наледи</span></p>
 
     <article class="layer" data-key="morpho" style="--cx:.29;--cy:.77;--cw:.21;--bg:#0b1420">
-      <img class="ly-img" src="img/w/m-hero.webp?v=12734b5685" alt="Первый экран Morpho" width="1280" height="720">
+      <div class="ly-img morpho-art" role="img" aria-label="Бабочка Morpho над Долиной сигналов">
+        <img class="morpho-valley" src="img/w/m-hero.webp?v=0defd7ef4e" alt="" width="1672" height="941">
+        <img class="morpho-butterfly" src="img/w/m-butterfly.webp?v=875f50f9de" alt="" width="1254" height="1254">
+      </div>
       <span class="ly-shade"></span>
       <div class="ly-ui">
         <p class="ly-k">Работа 3 / 3 · Исследовательский терминал</p>
@@ -108,7 +111,7 @@
   <ul class="index" aria-label="Список работ">
     <li><a href="#versana" data-peek="img/w/v-hero.webp"><span class="ix-t">Versana</span><span class="ix-d">Сайт мастерской корпусной мебели</span><span class="ix-a" aria-hidden="true">↘</span></a></li>
     <li><a href="#winter" data-peek="img/w/w-map.webp"><span class="ix-t">Зимний маршрут</span><span class="ix-d">Прототип городской карты для зимы</span><span class="ix-a" aria-hidden="true">↘</span></a></li>
-    <li><a href="#morpho" data-peek="img/w/m-hero.webp?v=12734b5685"><span class="ix-t">Morpho</span><span class="ix-d">Сайт и демо исследовательского терминала</span><span class="ix-a" aria-hidden="true">↘</span></a></li>
+    <li><a href="#morpho" data-peek="img/w/m-hero.webp?v=0defd7ef4e"><span class="ix-t">Morpho</span><span class="ix-d">Сайт и демо исследовательского терминала</span><span class="ix-a" aria-hidden="true">↘</span></a></li>
   </ul>
 </section>
 
@@ -174,11 +177,11 @@
 <section class="case" id="morpho" aria-labelledby="c3" style="--ac:#c9d8e6">
   <div class="c-head"><h2 class="c-title" id="c3">Morpho</h2><a class="c-ext" href="https://sponge-bob-go.github.io/morpho/" target="_blank" rel="noopener">Открыть сайт <span aria-hidden="true">↗</span></a></div>
   <div class="c-media" data-cursor="Смотреть" data-live="morpho" role="button" tabindex="0" aria-label="Открыть Morpho вживую">
-    <img class="c-bg" src="img/w/m-bg.webp?v=2ee5480bcd" alt="" loading="lazy">
+    <img class="c-bg" src="img/w/m-bg.webp?v=74a4afdf2c" alt="" loading="lazy">
     <p class="c-label">Кейс · Morpho</p>
     <div class="win">
       <div class="win-bar"><i></i><i></i><i></i><span>sponge-bob-go.github.io/morpho</span></div>
-      <div class="win-view"><img class="win-strip" src="img/w/m-strip.webp?v=bc37fc79bb" alt="Morpho: первый экран, Долина сигналов, терминал и Workspace" loading="lazy"></div>
+      <div class="win-view"><img class="win-strip" src="img/w/m-strip.webp?v=31d54d0bf2" alt="Morpho: первый экран, Долина сигналов, панель исследований и Луг сигналов" loading="lazy"></div>
     </div>
   </div>
   <div class="c-text">
@@ -188,22 +191,22 @@
   </div>
   <div class="c-duo">
     <div class="c-phones" style="background:#c9d8e6">
-      <div class="phone ph1"><img src="img/w/m-m0.webp?v=6b212df409" alt="Morpho на телефоне: первый экран" loading="lazy"></div>
-      <div class="phone ph2"><img src="img/w/m-m1.webp?v=3392d4e12d" alt="Morpho Workspace на телефоне: список сигналов" loading="lazy"></div>
+      <div class="phone ph1"><img src="img/w/m-m0.webp?v=f0b7fa637d" alt="Morpho на телефоне: первый экран" loading="lazy"></div>
+      <div class="phone ph2"><img src="img/w/m-m1.webp?v=8f0b57f901" alt="Morpho Workspace на телефоне: карточка исследования FERN" loading="lazy"></div>
     </div>
-    <div class="c-shot"><img src="img/w/m-terminal.webp?v=b8a049b914" alt="Morpho: терминал с графиком MOSS и выводом агента" loading="lazy"></div>
+    <div class="c-shot morpho-screen"><img src="img/w/m-terminal.webp?v=c235df8a52" alt="Morpho Workspace: график FERN и аргументы" loading="lazy"></div>
   </div>
-  <div class="c-wide"><img src="img/w/m-light.webp?v=faf2d1cdd5" alt="Morpho Workspace: список сигналов, график и ответ агента" loading="lazy"></div>
+  <div class="c-wide morpho-screen"><img src="img/w/m-light.webp?v=73bc01d667" alt="Луг сигналов в Morpho Workspace: условные токены представлены как растения" loading="lazy"></div>
   <div class="c-foot"><button type="button" class="btn mag" data-live="morpho">Смотреть вживую</button><a class="btn ghost mag" href="https://sponge-bob-go.github.io/morpho/app.html" target="_blank" rel="noopener">Открыть Workspace <span aria-hidden="true">↗</span></a><a class="btn ghost mag" href="#contact">Дальше <span aria-hidden="true">↓</span></a></div>
 </section>
 
 <!-- ===== Стена экранов ===== -->
 <section class="wall" aria-label="Экраны всех работ">
   <div class="wall-in">
-    <div class="wc" data-speed="-1"><img src="img/w/v-hero.webp" alt="" loading="lazy"><img src="img/w/m-cards.webp?v=9c7fb97de4" alt="" loading="lazy"><img src="img/w/w-num.webp" alt="" loading="lazy"><img src="img/w/v-posters.webp" alt="" loading="lazy"></div>
-    <div class="wc" data-speed="1"><img src="img/w/m-terminal.webp?v=b8a049b914" alt="" loading="lazy"><img src="img/w/v-steps.webp" alt="" loading="lazy"><img src="img/w/w-hero.webp" alt="" loading="lazy"><img src="img/w/m-light.webp?v=faf2d1cdd5" alt="" loading="lazy"></div>
-    <div class="wc" data-speed="-1"><img src="img/w/w-map.webp" alt="" loading="lazy"><img src="img/w/v-cats.webp" alt="" loading="lazy"><img src="img/w/m-hero.webp?v=12734b5685" alt="" loading="lazy"><img src="img/w/w-cards.webp" alt="" loading="lazy"></div>
-    <div class="wc" data-speed="1"><img src="img/w/v-cards.webp" alt="" loading="lazy"><img src="img/w/m-landscape.webp?v=d0b4033ba8" alt="" loading="lazy"><img src="img/w/v-statement.webp" alt="" loading="lazy"><img src="img/w/w-statement.webp" alt="" loading="lazy"></div>
+    <div class="wc" data-speed="-1"><img src="img/w/v-hero.webp" alt="" loading="lazy"><img src="img/w/m-cards.webp?v=5c66d3953f" alt="" loading="lazy"><img src="img/w/w-num.webp" alt="" loading="lazy"><img src="img/w/v-posters.webp" alt="" loading="lazy"></div>
+    <div class="wc" data-speed="1"><img src="img/w/m-terminal.webp?v=c235df8a52" alt="" loading="lazy"><img src="img/w/v-steps.webp" alt="" loading="lazy"><img src="img/w/w-hero.webp" alt="" loading="lazy"><img src="img/w/m-light.webp?v=73bc01d667" alt="" loading="lazy"></div>
+    <div class="wc" data-speed="-1"><img src="img/w/w-map.webp" alt="" loading="lazy"><img src="img/w/v-cats.webp" alt="" loading="lazy"><img src="img/w/m-hero.webp?v=0defd7ef4e" alt="" loading="lazy"><img src="img/w/w-cards.webp" alt="" loading="lazy"></div>
+    <div class="wc" data-speed="1"><img src="img/w/v-cards.webp" alt="" loading="lazy"><img src="img/w/m-landscape.webp?v=0defd7ef4e" alt="" loading="lazy"><img src="img/w/v-statement.webp" alt="" loading="lazy"><img src="img/w/w-statement.webp" alt="" loading="lazy"></div>
   </div>
   <p class="wall-t">Не макеты.<br><em>Живые</em> сайты.</p>
 </section>
@@ -254,8 +257,8 @@
 <script src="js/vendor/lenis.min.js"></script>
 <script src="js/particles.js"></script>
 <script src="js/reveal.js"></script>
-<script src="js/site.js"></script>
-<script src="js/fx-lusion.js"></script>
+<script src="js/site.js?v=fbc4f607a0"></script>
+<script src="js/fx-lusion.js?v=f06ac05a19"></script>
 <script src="js/fx-oryzo.js"></script>
 </body>
 </html>

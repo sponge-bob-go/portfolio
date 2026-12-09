@@ -327,7 +327,7 @@
       if (!strip.complete) strip.addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
       gsap.fromTo($('.ph1', sec), { y: 90 }, { y: -60, ease: 'none', scrollTrigger: { trigger: $('.c-phones', sec), start: 'top bottom', end: 'bottom top', scrub: true } });
       gsap.fromTo($('.ph2', sec), { y: 200 }, { y: -140, ease: 'none', scrollTrigger: { trigger: $('.c-phones', sec), start: 'top bottom', end: 'bottom top', scrub: true } });
-      $$('.c-shot img, .c-wide img', sec).forEach(img => {
+      $$('.c-shot:not(.morpho-screen) img, .c-wide:not(.morpho-screen) img', sec).forEach(img => {
         gsap.fromTo(img, { yPercent: -7, scale: 1.08 }, { yPercent: 7, scale: 1, ease: 'none', scrollTrigger: { trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
       });
     });

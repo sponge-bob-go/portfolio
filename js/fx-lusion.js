@@ -17,7 +17,7 @@
   window.__lusion = { state: () => ({ ...api }), debug: null };
 
   /* ===================== 1. Жидкие изображения (WebGL) ===================== */
-  const GL_TARGETS = '.c-shot > img, .c-wide > img';
+  const GL_TARGETS = '.c-shot:not(.morpho-screen) > img, .c-wide:not(.morpho-screen) > img';
 
   function initGL() {
     if (!FINE || innerWidth < 900) return;

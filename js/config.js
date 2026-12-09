@@ -14,6 +14,6 @@ window.PORTFOLIO = {
   sites: {
     versana: { title: "Versana", url: "https://sponge-bob-go.github.io/versana/" },
     winter: { title: "Зимний маршрут", url: "https://sponge-bob-go.github.io/winter-route-pages/" },
-    morpho: { title: "Morpho", url: "https://sponge-bob-go.github.io/morpho-site/" }
+    morpho: { title: "Morpho", url: "https://sponge-bob-go.github.io/morpho/" }
   }
 };

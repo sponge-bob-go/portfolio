@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Портфолио — сайты и интерактивные прототипы</title>
+<meta name="claude:search" content="Персональное портфолио в стиле сайтов-победителей Awwwards: огромное слово на чёрном первом экране, портрет в центре и капсулы с тремя работами вокруг него, которые при прокрутке раскрываются на весь экран. Внутри — настоящие сайты Versana, Зимний маршрут и Morpho, их можно открыть вживую прямо на странице. Плавная прокрутка, параллакс, курсор с подписью, огромный подвал.">
+<meta name="description" content="Сайты и интерактивные прототипы: Versana, Зимний маршрут, Morpho.">
+<meta name="theme-color" content="#000000">
+<link rel="preload" href="fonts/jost-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-tight-cyrillic-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-tight-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/portrait-stage.webp" as="image">
+<link rel="stylesheet" href="css/lenis.css">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/fx-lusion.css">
+<link rel="stylesheet" href="css/fx-oryzo.css">
+<script>document.documentElement.classList.add('js');try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('rm')}catch(e){}</script>
+</head>
+<body>
+<div class="loader" id="loader" aria-hidden="true">
+  <p class="ld-top"><span>Сайты и прототипы</span><span>Загрузка</span></p>
+  <p class="ld-n"><span id="ld-n">0</span></p>
+</div>
+<div class="cursor" id="cursor" aria-hidden="true"><span class="cur-dot"></span><span class="cur-l" id="cur-l">Смотреть</span></div>
+<div class="peek" id="peek" aria-hidden="true"><img alt="" id="peek-img"></div>
+
+<a class="skip" href="#works">Перейти к работам</a>
+
+<header class="nav" id="nav">
+  <a class="nav-l" href="#top">Сайты и прототипы</a>
+  <nav class="nav-c" aria-label="Разделы">
+    <a href="#works" class="is-cur">Работы</a>
+    <a href="#versana">Versana</a>
+    <a href="#winter">Зимний маршрут</a>
+    <a href="#morpho">Morpho</a>
+  </nav>
+  <a class="nav-r" href="#contact" data-contact-link hidden>Связаться <span aria-hidden="true">↗</span></a>
+</header>
+
+<main>
+<!-- ===== Первый экран ===== -->
+<section class="hero" id="top">
+  <h1 class="word" id="hero-word"><span class="word-in" data-name>портфолио</span></h1>
+  <div class="hero-foot">
+    <p class="hf-a">Сайты и интерактивные<br>прототипы.</p>
+    <p class="hf-b">Три работы.<br>Каждую можно открыть вживую.</p>
+    <a class="hf-down" href="#works" aria-label="К работам">↓</a>
+  </div>
+</section>
+
+<!-- ===== Портрет и капсулы-работы ===== -->
+<section class="stage" id="works" aria-label="Работы">
+  <div class="st-pin" id="st-pin">
+    <div class="st-head"><p>Не просто портрет.*</p><p class="st-hint">* Вокруг — три живых сайта. Листайте</p></div>
+
+    <figure class="st-portrait" id="st-portrait">
+      <img src="img/portrait-stage.webp" alt="Портрет автора" width="1200" height="1607" fetchpriority="high">
+      <span class="grain"></span>
+      <span class="st-dim" id="st-dim"></span>
+    </figure>
+
+    <span class="tag tg1" aria-hidden="true">Сайты</span>
+    <span class="tag tg2" aria-hidden="true">Прототипы</span>
+    <span class="tag tg3" aria-hidden="true">Интерфейсы</span>
+
+    <article class="layer" data-key="versana" style="--cx:.17;--cy:.31;--cw:.23;--bg:#0b0b0a">
+      <img class="ly-img" src="img/w/v-hero.webp" alt="Сайт Versana, первый экран" width="1920" height="1200">
+      <span class="ly-shade"></span>
+      <div class="ly-ui">
+        <p class="ly-k">Работа 1 / 3 · Мебель на заказ</p>
+        <h2 class="ly-t">Versana</h2>
+        <p class="ly-d">Сайт производителя корпусной мебели на заказ в Нижнем Новгороде: кухни, шкафы, детские, этапы работы и заявка.</p>
+        <div class="ly-b"><button type="button" class="btn mag" data-live="versana">Смотреть вживую</button><a class="btn ghost mag" href="#versana">Подробнее <span aria-hidden="true">↓</span></a></div>
+      </div>
+    </article>
+    <p class="cap" data-for="versana"><b>Versana</b><span>мебель на заказ</span></p>
+
+    <article class="layer" data-key="winter" style="--cx:.83;--cy:.42;--cw:.22;--bg:#060b17">
+      <img class="ly-img" src="img/w/w-map.webp" alt="Прототип Зимний маршрут, карта квартала с обходом" width="1280" height="800">
+      <span class="ly-shade"></span>
+      <div class="ly-ui">
+        <p class="ly-k">Работа 2 / 3 · Городской прототип</p>
+        <h2 class="ly-t">Зимний маршрут</h2>
+        <p class="ly-d">Карта для зимних прогулок: путь до поликлиники в обход наледи, лестниц и нерасчищенных проходов.</p>
+        <div class="ly-b"><button type="button" class="btn mag" data-live="winter">Смотреть вживую</button><a class="btn ghost mag" href="#winter">Подробнее <span aria-hidden="true">↓</span></a></div>
+      </div>
+    </article>
+    <p class="cap" data-for="winter"><b>Зимний маршрут</b><span>карта без наледи</span></p>
+
+    <article class="layer" data-key="morpho" style="--cx:.29;--cy:.77;--cw:.21;--bg:#0b1420">
+      <img class="ly-img" src="img/w/m-hero.webp" alt="Сайт Morpho, первый экран с бабочкой" width="1920" height="1200">
+      <span class="ly-shade"></span>
+      <div class="ly-ui">
+        <p class="ly-k">Работа 3 / 3 · Исследовательский терминал</p>
+        <h2 class="ly-t">Morpho</h2>
+        <p class="ly-d">Демо терминала для исследования мемкоинов Solana: объём, ликвидность и ИИ-агент на условных данных.</p>
+        <div class="ly-b"><button type="button" class="btn mag" data-live="morpho">Смотреть вживую</button><a class="btn ghost mag" href="#morpho">Подробнее <span aria-hidden="true">↓</span></a></div>
+      </div>
+    </article>
+    <p class="cap" data-for="morpho"><b>Morpho</b><span>терминал исследования</span></p>
+  </div>
+</section>
+
+<!-- ===== Высказывание и список работ ===== -->
+<section class="about" id="about">
+  <p class="big" id="big">Делаю <em>сайты</em> и интерактивные <em>прототипы</em>. Здесь три работы — мастерская мебели, зимняя карта города и исследовательский терминал. Каждую можно открыть <em>прямо здесь</em> и полистать.</p>
+  <ul class="index" aria-label="Список работ">
+    <li><a href="#versana" data-peek="img/w/v-hero.webp"><span class="ix-t">Versana</span><span class="ix-d">Сайт мастерской корпусной мебели</span><span class="ix-a" aria-hidden="true">↘</span></a></li>
+    <li><a href="#winter" data-peek="img/w/w-map.webp"><span class="ix-t">Зимний маршрут</span><span class="ix-d">Прототип городской карты для зимы</span><span class="ix-a" aria-hidden="true">↘</span></a></li>
+    <li><a href="#morpho" data-peek="img/w/m-hero.webp"><span class="ix-t">Morpho</span><span class="ix-d">Демо исследовательского терминала</span><span class="ix-a" aria-hidden="true">↘</span></a></li>
+  </ul>
+</section>
+
+<div class="marq" aria-hidden="true"><div class="marq-in" id="marq"><span>Versana</span><i>✦</i><span>Зимний маршрут</span><i>✦</i><span>Morpho</span><i>✦</i><span>Versana</span><i>✦</i><span>Зимний маршрут</span><i>✦</i><span>Morpho</span><i>✦</i></div></div>
+
+<!-- ===== Работа 1 ===== -->
+<section class="case" id="versana" aria-labelledby="c1" style="--ac:#e9e4da">
+  <div class="c-head"><h2 class="c-title" id="c1">Versana</h2><a class="c-ext" href="https://sponge-bob-go.github.io/versana/" target="_blank" rel="noopener">Открыть сайт <span aria-hidden="true">↗</span></a></div>
+  <div class="c-media" data-cursor="Смотреть" data-live="versana" role="button" tabindex="0" aria-label="Открыть сайт Versana вживую">
+    <img class="c-bg" src="img/w/v-bg.webp" alt="" loading="lazy">
+    <p class="c-label">Кейс · Versana</p>
+    <div class="win">
+      <div class="win-bar"><i></i><i></i><i></i><span>sponge-bob-go.github.io/versana</span></div>
+      <div class="win-view"><img class="win-strip" src="img/w/v-strip.webp" alt="Сайт Versana целиком: первый экран, категории, этапы" loading="lazy"></div>
+    </div>
+  </div>
+  <div class="c-text">
+    <p class="c-k">Задача</p>
+    <div class="c-p"><p>Сайт производителя корпусной мебели на заказ в Нижнем Новгороде. Показывает кухни, шкафы, детские и гостиные, рассказывает об этапах работы — замер, проект, договор, монтаж — и позволяет оставить заявку на расчёт цены.</p></div>
+    <p class="c-f">Δ = 0 мм — шкаф по размерам комнаты, а не наоборот</p>
+  </div>
+  <div class="c-duo">
+    <div class="c-phones" style="background:#e9e4da">
+      <div class="phone ph1"><img src="img/w/v-m0.webp" alt="Versana на телефоне: первый экран" loading="lazy"></div>
+      <div class="phone ph2"><img src="img/w/v-m1.webp" alt="Versana на телефоне: категории мебели" loading="lazy"></div>
+    </div>
+    <div class="c-shot"><img src="img/w/v-cats.webp" alt="Versana: раздел с категориями мебели" loading="lazy"></div>
+  </div>
+  <div class="c-wide"><img src="img/w/v-cards.webp" alt="Versana: почему выбирают" loading="lazy"></div>
+  <p class="c-spec">Макет: нет · Скриншот: нет · Живой сайт: да</p>
+  <div class="c-foot"><button type="button" class="btn mag" data-live="versana">Смотреть вживую</button><a class="btn ghost mag" href="#winter">Следующая работа <span aria-hidden="true">↓</span></a></div>
+</section>
+
+<!-- ===== Работа 2 ===== -->
+<section class="case" id="winter" aria-labelledby="c2" style="--ac:#0f2350">
+  <div class="c-head"><h2 class="c-title" id="c2">Зимний маршрут</h2><a class="c-ext" href="https://sponge-bob-go.github.io/winter-route-pages/" target="_blank" rel="noopener">Открыть сайт <span aria-hidden="true">↗</span></a></div>
+  <div class="c-media" data-cursor="Смотреть" data-live="winter" role="button" tabindex="0" aria-label="Открыть Зимний маршрут вживую">
+    <img class="c-bg" src="img/w/w-bg.webp" alt="" loading="lazy">
+    <p class="c-label">Кейс · Зимний маршрут</p>
+    <div class="win">
+      <div class="win-bar"><i></i><i></i><i></i><span>sponge-bob-go.github.io/winter-route-pages</span></div>
+      <div class="win-view"><img class="win-strip" src="img/w/w-strip.webp" alt="Зимний маршрут целиком: первый экран, история, карта, цифры" loading="lazy"></div>
+    </div>
+  </div>
+  <div class="c-text">
+    <p class="c-k">Задача</p>
+    <div class="c-p"><p>Интерактивный прототип городской карты для зимних прогулок. Показывает, как построить путь до поликлиники в обход наледи, лестниц и нерасчищенных проходов: 340 метров по прямой, 540 — проверенным обходом.</p></div>
+    <p class="c-f">540 м &gt; 340 м — длиннее, зато без наледи</p>
+  </div>
+  <div class="c-duo">
+    <div class="c-phones" style="background:#0f2350">
+      <div class="phone ph1"><img src="img/w/w-m0.webp" alt="Зимний маршрут на телефоне: первый экран" loading="lazy"></div>
+      <div class="phone ph2"><img src="img/w/w-m1.webp" alt="Зимний маршрут на телефоне: история одного пути" loading="lazy"></div>
+    </div>
+    <div class="c-shot"><img src="img/w/w-map.webp" alt="Зимний маршрут: карта квартала с обходом" loading="lazy"></div>
+  </div>
+  <div class="c-wide"><img src="img/w/w-stats.webp" alt="Зимний маршрут: цифры проекта" loading="lazy"></div>
+  <p class="c-spec">Макет: нет · Скриншот: нет · Живой сайт: да</p>
+  <div class="c-foot"><button type="button" class="btn mag" data-live="winter">Смотреть вживую</button><a class="btn ghost mag" href="#morpho">Следующая работа <span aria-hidden="true">↓</span></a></div>
+</section>
+
+<!-- ===== Работа 3 ===== -->
+<section class="case" id="morpho" aria-labelledby="c3" style="--ac:#c9d8e6">
+  <div class="c-head"><h2 class="c-title" id="c3">Morpho</h2><a class="c-ext" href="https://sponge-bob-go.github.io/morpho-site/" target="_blank" rel="noopener">Открыть сайт <span aria-hidden="true">↗</span></a></div>
+  <div class="c-media" data-cursor="Смотреть" data-live="morpho" role="button" tabindex="0" aria-label="Открыть Morpho вживую">
+    <img class="c-bg" src="img/w/m-bg.webp" alt="" loading="lazy">
+    <p class="c-label">Кейс · Morpho</p>
+    <div class="win">
+      <div class="win-bar"><i></i><i></i><i></i><span>sponge-bob-go.github.io/morpho-site</span></div>
+      <div class="win-view"><img class="win-strip" src="img/w/m-strip.webp" alt="Morpho целиком: первый экран, терминал, этапы исследования" loading="lazy"></div>
+    </div>
+  </div>
+  <div class="c-text">
+    <p class="c-k">Задача</p>
+    <div class="c-p"><p>Интерактивное демо терминала для исследования мемкоинов Solana. На условных данных показывает, как анализировать объём торгов и ликвидность с помощью графиков и ИИ-агента. Интерфейс на русском и английском.</p></div>
+    <p class="c-f">Данные условные. Интерфейс — настоящий.</p>
+  </div>
+  <div class="c-duo">
+    <div class="c-phones" style="background:#c9d8e6">
+      <div class="phone ph1"><img src="img/w/m-m0.webp" alt="Morpho на телефоне: первый экран" loading="lazy"></div>
+      <div class="phone ph2"><img src="img/w/m-m1.webp" alt="Morpho на телефоне: терминал" loading="lazy"></div>
+    </div>
+    <div class="c-shot"><img src="img/w/m-terminal.webp" alt="Morpho: терминал с графиком FERN и выводом агента" loading="lazy"></div>
+  </div>
+  <div class="c-wide"><img src="img/w/m-light.webp" alt="Morpho: от первого сигнала до ясной картины" loading="lazy"></div>
+  <p class="c-spec">Макет: нет · Скриншот: нет · Живой сайт: да</p>
+  <div class="c-foot"><button type="button" class="btn mag" data-live="morpho">Смотреть вживую</button><a class="btn ghost mag" href="#contact">Дальше <span aria-hidden="true">↓</span></a></div>
+</section>
+
+<!-- ===== Стена экранов ===== -->
+<section class="wall" aria-label="Экраны всех работ">
+  <div class="wall-in">
+    <div class="wc" data-speed="-1"><img src="img/w/v-hero.webp" alt="" loading="lazy"><img src="img/w/m-cards.webp" alt="" loading="lazy"><img src="img/w/w-num.webp" alt="" loading="lazy"><img src="img/w/v-posters.webp" alt="" loading="lazy"></div>
+    <div class="wc" data-speed="1"><img src="img/w/m-terminal.webp" alt="" loading="lazy"><img src="img/w/v-steps.webp" alt="" loading="lazy"><img src="img/w/w-hero.webp" alt="" loading="lazy"><img src="img/w/m-light.webp" alt="" loading="lazy"></div>
+    <div class="wc" data-speed="-1"><img src="img/w/w-map.webp" alt="" loading="lazy"><img src="img/w/v-cats.webp" alt="" loading="lazy"><img src="img/w/m-hero.webp" alt="" loading="lazy"><img src="img/w/w-cards.webp" alt="" loading="lazy"></div>
+    <div class="wc" data-speed="1"><img src="img/w/v-cards.webp" alt="" loading="lazy"><img src="img/w/m-landscape.webp" alt="" loading="lazy"><img src="img/w/v-statement.webp" alt="" loading="lazy"><img src="img/w/w-statement.webp" alt="" loading="lazy"></div>
+  </div>
+  <p class="wall-t">Не макеты.<br><em>Живые</em> сайты.</p>
+</section>
+</main>
+
+<!-- ===== Подвал ===== -->
+<footer class="foot" id="contact">
+  <p class="f-pre">Вы долистали портфолио до конца. Представьте, что будет с вашим сайтом.</p>
+  <div class="f-grid">
+    <p class="f-say">Сделать один раз.<br>Сделать <em>хорошо</em>.</p>
+    <div class="f-col">
+      <p class="f-h">Работы</p>
+      <a href="#versana">Versana</a><a href="#winter">Зимний маршрут</a><a href="#morpho">Morpho</a>
+    </div>
+    <div class="f-col">
+      <p class="f-h">Сайты</p>
+      <a href="https://sponge-bob-go.github.io/versana/" target="_blank" rel="noopener">Versana ↗</a>
+      <a href="https://sponge-bob-go.github.io/winter-route-pages/" target="_blank" rel="noopener">Зимний маршрут ↗</a>
+      <a href="https://sponge-bob-go.github.io/morpho-site/" target="_blank" rel="noopener">Morpho ↗</a>
+    </div>
+    <div class="f-col" data-contact hidden>
+      <p class="f-h">Связаться</p>
+      <a data-contact-a href="#contact"></a>
+    </div>
+  </div>
+  <p class="f-word" id="f-word" aria-hidden="true"><span class="word-in" data-name>портфолио</span></p>
+  <div class="f-bot"><span>© 2026</span><a href="#top">Наверх <span aria-hidden="true">↑</span></a></div>
+</footer>
+
+<dialog class="live" id="live" aria-labelledby="live-t">
+  <div class="live-bar">
+    <p class="live-t" id="live-t">Versana</p>
+    <div class="live-act">
+      <a class="live-open" id="live-open" href="#" target="_blank" rel="noopener">Открыть в новой вкладке <span aria-hidden="true">↗</span></a>
+      <button type="button" class="live-x" id="live-x" aria-label="Закрыть">✕</button>
+    </div>
+  </div>
+  <div class="live-body">
+    <p class="live-note">Загружаю сайт… Если он не появился, откройте его в новой вкладке.</p>
+    <iframe id="live-frame" title="Живой сайт" referrerpolicy="no-referrer"></iframe>
+  </div>
+</dialog>
+
+<script src="js/config.js"></script>
+<script src="js/vendor/gsap.min.js"></script>
+<script src="js/vendor/ScrollTrigger.min.js"></script>
+<script src="js/vendor/SplitText.min.js"></script>
+<script src="js/vendor/lenis.min.js"></script>
+<script src="js/particles.js"></script>
+<script src="js/reveal.js"></script>
+<script src="js/site.js"></script>
+<script src="js/fx-lusion.js"></script>
+<script src="js/fx-oryzo.js"></script>
+</body>
+</html>

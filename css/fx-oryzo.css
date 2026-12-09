@@ -1,0 +1,85 @@
+/*
+  Oryzo-слой: чертёж на заставке, сноска-счётчик глав, полоса-ползунок справа,
+  галерея «видоискатель» вместо стены экранов. Только классы oz-*.
+  Подключение: <link rel="stylesheet" href="css/fx-oryzo.css"> после site.css.
+*/
+:root{--oz-ac:#ff6a2b;--oz-line:rgba(255,255,255,.34);--oz-ui:500 11.5px/1.25 var(--sans,system-ui)}
+
+/* ---------- 1. заставка: чертёж слова ---------- */
+.oz-bp{position:fixed;inset:0;z-index:210;pointer-events:none}
+.oz-bp svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.oz-bp .g{stroke:var(--oz-line);stroke-width:1;stroke-dasharray:3 5;fill:none;vector-effect:non-scaling-stroke}
+.oz-bp .o{stroke:rgba(255,255,255,.75);stroke-width:1;stroke-dasharray:2 3;fill:none}
+.oz-bp .f{fill:none;stroke:rgba(255,255,255,.16)}
+.oz-bp .h{stroke:var(--oz-ac);stroke-width:1.2;fill:none}
+.oz-bp .hd{fill:var(--oz-ac)}
+.oz-bp .dim{stroke:rgba(255,255,255,.5);stroke-width:1;fill:none}
+.oz-bp-in{position:absolute;inset:-90px 0 -60px;z-index:3}
+.oz-bp text{fill:rgba(255,255,255,.6);font:500 11px/1 var(--sans,system-ui);letter-spacing:.06em;text-transform:uppercase}
+
+/* ---------- 2. сноска: номер главы и её название ---------- */
+.oz-note{position:fixed;right:calc(var(--pad) + 18px);bottom:26px;z-index:90;min-width:150px;padding-top:9px;text-align:right;font:var(--oz-ui);letter-spacing:.05em;text-transform:uppercase;color:#fff;mix-blend-mode:difference;pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.oz-note::before{content:"";position:absolute;left:auto;right:0;top:0;width:100%;border-top:1px dotted currentColor;opacity:.7;transform-origin:100% 50%;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.oz-note.on{opacity:1;transform:none}
+.oz-note:not(.on)::before{transform:scaleX(0)}
+.oz-note p{margin:0;overflow:hidden;white-space:nowrap}
+.oz-note span{display:block}
+.oz-note .oz-n{opacity:.62;font-variant-numeric:tabular-nums}
+
+/* ---------- 3. полоса-ползунок у правого края (вместо полосы прокрутки) ---------- */
+html.oz-bar{scrollbar-width:none}
+html.oz-bar::-webkit-scrollbar{display:none}
+.oz-thumb{position:fixed;right:0;top:0;z-index:95;width:7px;box-shadow:-1px 0 0 rgba(0,0,0,.18);height:var(--oz-th,22vh);padding:0;border:0;border-radius:0;background:var(--light,#f4f3ef);color:#000;cursor:grab;touch-action:none;transition:width .55s cubic-bezier(.2,.8,.2,1),background-color .3s;will-change:transform}
+.oz-thumb:active{cursor:grabbing}
+.oz-thumb::before{content:"";position:absolute;inset:0 -12px 0 -18px}
+.oz-thumb .oz-tl{position:absolute;right:0;top:0;width:46px;height:100%;display:flex;align-items:flex-start;justify-content:center;padding-top:18px;writing-mode:vertical-rl;font:var(--oz-ui);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;opacity:0;transition:opacity .25s}
+.oz-thumb .oz-tl i{display:inline-block;width:6px;height:6px;margin-bottom:10px;border-radius:50%;background:currentColor}
+.oz-thumb.open{width:46px;cursor:pointer}
+.oz-thumb.open .oz-tl{opacity:1;transition-delay:.18s}
+.oz-thumb:focus-visible{outline-offset:-4px;outline-color:#000}
+
+/* узкие экраны: только тонкая линия прогресса сверху */
+.oz-line{position:fixed;left:0;top:0;z-index:101;width:100%;height:2px;background:#fff;mix-blend-mode:difference;transform-origin:0 50%;transform:scaleX(0);pointer-events:none}
+
+html.oz-bar .oz-line{display:none}
+
+/* ---------- 4. активный пункт меню — пунктир, как у Oryzo ---------- */
+.oz-on .nav-c a.is-cur{opacity:1;text-decoration:underline dotted 1px;text-underline-offset:7px}
+
+/* ---------- 5. стена экранов → галерея с видоискателем ---------- */
+.wall.oz-gal-on{height:100vh;background:#000}
+.wall.oz-gal-on::after{opacity:var(--oz-vig,1)}
+.oz-gal{position:absolute;inset:0;z-index:3;overflow:hidden}
+.oz-strip{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.oz-th{position:absolute;left:0;top:0;margin:0;width:var(--tw);height:var(--th);overflow:hidden;border-radius:4px;background:#151515;will-change:transform,opacity}
+.oz-th img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.oz-frame{position:absolute;left:0;top:0;width:var(--fw);height:var(--fh);z-index:2;cursor:pointer;will-change:transform}
+.oz-frame:focus-visible{outline-offset:8px}
+.oz-fv{position:absolute;inset:0;overflow:hidden;background:#111}
+.oz-fv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;will-change:clip-path,transform}
+.oz-fb{position:absolute;inset:-7px;border:1px dashed rgba(255,255,255,.55);pointer-events:none}
+.oz-fb::after{content:"";position:absolute;right:9px;top:9px;width:6px;height:6px;border-radius:50%;background:#fff}
+.oz-fb i{position:absolute;background:rgba(255,255,255,.55)}
+.oz-fb i:nth-child(1),.oz-fb i:nth-child(2){left:50%;width:1px;height:10px}
+.oz-fb i:nth-child(1){top:-5px}.oz-fb i:nth-child(2){bottom:-5px}
+.oz-fb i:nth-child(3),.oz-fb i:nth-child(4){top:50%;height:1px;width:10px}
+.oz-fb i:nth-child(3){left:-5px}.oz-fb i:nth-child(4){right:-5px}
+.oz-cap{position:absolute;left:0;top:0;z-index:3;display:flex;gap:18px;align-items:baseline;font:var(--oz-ui);letter-spacing:.05em;text-transform:uppercase;color:#fff;white-space:nowrap;pointer-events:none}
+.oz-cap .oz-n{opacity:.55;font-variant-numeric:tabular-nums}
+.oz-go{position:absolute;left:50%;bottom:26px;z-index:3;display:flex;align-items:center;gap:10px;transform:translateX(-50%);font:var(--oz-ui);letter-spacing:.05em;text-transform:uppercase;color:#fff;white-space:nowrap;pointer-events:none}
+.oz-go b{display:grid;place-items:center;width:20px;height:20px;border:1px solid rgba(255,255,255,.6);border-radius:50%;font-weight:400;font-size:10px}
+.wall.oz-gal-on .wall-t{z-index:4;will-change:transform}
+
+@media (max-width:899px){
+  .oz-note,.oz-thumb{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .oz-bp,.oz-thumb,.oz-line,.oz-gal{display:none}
+  .oz-note{transition:none}
+}
+.oz-gh{position:absolute;left:var(--pad);top:0;z-index:3;margin:0;max-width:calc((100vw - var(--fw)) / 2 - var(--pad) - 30px);color:#fff;pointer-events:none}
+.oz-gh span{display:block;font:var(--oz-ui);font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;opacity:.7;margin-bottom:6px}
+.oz-gh b{display:block;font:400 clamp(22px,2vw,34px)/1.02 var(--sans);letter-spacing:-.02em}
+.oz-go-st{z-index:6;opacity:0;transition:opacity .45s}
+.oz-go-st.on{opacity:1}
+html:not(.fx) .oz-go-st{display:none}
